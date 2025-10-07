@@ -1,0 +1,25 @@
+{
+  "name": "tripod",
+  "version": "1.0.0",
+  "description": "mock tripod device",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexShefer/tripod.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AlexShefer/tripod/issues"
+  },
+  "homepage": "https://github.com/AlexShefer/tripod#readme",
+  "dependencies": {
+    "body-parser": "^2.2.0",
+    "express": "^5.1.0",
+    "morgan": "^1.10.0"
+  }
+}
