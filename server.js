@@ -112,7 +112,9 @@ app.get("/api/v1/system/status", async (req, res) => {
             camera: "ok",
             imu: "ok",
             barometer: "ok",
+            termo: "error",
         },
+        error_message: "Какая-то ошибка с от устройства",
     });
 });
 // Получение локации
@@ -190,7 +192,11 @@ app.post("/api/v1/location/set/:shift_id", async (req, res) => {
 app.post("/api/v1/inspection/collect/:shift_id", async (req, res) => {
     const { floor_id, compartment_id, camera_point_id } = req.body;
     const shift_id = req.params.shift_id;
+
     console.log("shift_id", shift_id);
+    console.log("req.body", req.body);
+
+    // Проверка обязательных полей
     if (!shift_id) {
         console.error("Shift ID is required");
         return res.status(400).json({ error: "Shift ID is required" });
@@ -206,9 +212,16 @@ app.post("/api/v1/inspection/collect/:shift_id", async (req, res) => {
         await ensureDataDir();
         const filePath = getShiftFilePath(shift_id);
         const shift = await getShift(shift_id);
-        // console.log(shift_id);
-        // console.log(shift);
-        // Создаем новую смену
+
+        // ✅ Новая проверка: если смена не найдена — вернуть ошибку
+        if (!shift) {
+            console.error(`Shift with id ${shift_id} not found`);
+            return res
+                .status(404)
+                .json({ error: `Shift with id ${shift_id} not found` });
+        }
+
+        // Обновляем данные смены
         const newShiftData = {
             ...shift,
             count: shift.count + 1,
@@ -226,7 +239,7 @@ app.post("/api/v1/inspection/collect/:shift_id", async (req, res) => {
 
         return res.status(201).json({ status: "ok" });
     } catch (err) {
-        console.error("Error processing shift start:", err);
+        console.error("Error processing inspection collect:", err);
         return res.status(500).json({ error: "Internal server error" });
     }
 });
